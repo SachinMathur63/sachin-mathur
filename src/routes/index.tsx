@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { FaGithub, FaLinkedin, FaWhatsapp } from "react-icons/fa";
-import { SiReact, SiTypescript, SiJavascript, SiTailwindcss, SiNextdotjs, SiHtml5, SiCss3, SiGit, SiVite, SiGithub } from "react-icons/si";
+import { SiReact, SiTypescript, SiJavascript, SiTailwindcss, SiNextdotjs, SiHtml5, SiCss, SiGit, SiVite, SiGithub } from "react-icons/si";
 
 import { AIAssistant } from "@/components/AIAssistant";
 import sachinAsset from "@/assets/sachin-profile.png.asset.json";
