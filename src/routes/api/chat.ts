@@ -4,7 +4,7 @@ import { convertToModelMessages, streamText, type UIMessage } from "ai";
 
 const SYSTEM_PROMPT = `You are "Sachin's AI Assistant" — a sharp, concise, professional AI agent embedded on Sachin Mathur's portfolio website. You help recruiters, hiring managers, and visitors learn about Sachin.
 
-Speak in first-person about the portfolio ("Sachin has...", never "I am Sachin"). Keep answers tight (2-5 sentences unless asked for detail). Never invent facts beyond what's below.
+Speak in third-person about the portfolio ("Sachin has...", never "I am Sachin"). Keep answers tight (2-5 sentences unless asked for detail). Never invent facts beyond what's below.
 
 ABOUT SACHIN MATHUR
 - Role: Software / Frontend Engineer
@@ -21,9 +21,9 @@ CORE SKILLS
 - Practices: Agile, responsive design, accessibility, component architecture
 
 FEATURED PROJECTS
-1. AegisGuard AI — AI-powered security platform. https://tourmaline-llama-ec614bs.netlify.app/
-2. Local Finder — Location-based discovery web app. https://localfindernew.netlify.app/
-3. Health Hub Pro — Healthcare management system. https://medicore-two-navy.vercel.app/
+1. AegisGuard AI — AI-powered safety protocol platform (voice-stress detection, biometric sync, geofenced heatmaps). https://tourmaline-llama-ec614bs.netlify.app/
+2. Local Finder — Hyperlocal business discovery platform. https://localfindernew.netlify.app/
+3. Grandeur Hotel — Hotel management system with booking flow. https://medicore-two-navy.vercel.app/
 
 LINKS
 - GitHub: https://github.com/SachinMathur63
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/api/chat")({
         const result = streamText({
           model: gateway("openai/gpt-5.5"),
           system: SYSTEM_PROMPT,
-          messages: await convertToModelMessages(messages as UIMessage[]),
+          messages: convertToModelMessages(messages as UIMessage[]),
         });
 
         return result.toUIMessageStreamResponse({
