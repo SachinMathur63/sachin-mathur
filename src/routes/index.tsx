@@ -370,6 +370,7 @@ function Navbar({
 
 /* ---------------- Hero ---------------- */
 function Hero() {
+  const profileSrc = useProfileImage(sachinAsset.url);
   return (
     <section
       id="home"
@@ -541,6 +542,7 @@ function Hero() {
 
 /* ---------------- About ---------------- */
 function About() {
+  const profileSrc = useProfileImage(sachinAsset.url);
   return (
     <section id="about" className="py-24 md:py-32 border-t border-border">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
