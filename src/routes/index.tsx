@@ -43,6 +43,7 @@ import { CursorGlow } from "@/components/CursorGlow";
 import { FabMenu } from "@/components/FabMenu";
 import { TypingText } from "@/components/TypingText";
 import { ReviewsCarousel } from "@/components/ReviewsCarousel";
+import { useProfileImage, logEvent } from "@/hooks/use-profile-image";
 import sachinAsset from "@/assets/sachin-profile.png.asset.json";
 import localFinderAsset from "@/assets/local-finder.jpg.asset.json";
 import grandeurAsset from "@/assets/grandeur-hotel.jpg.asset.json";
