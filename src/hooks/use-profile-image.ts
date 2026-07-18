@@ -27,5 +27,5 @@ export function useProfileImage(fallback: string) {
 
 // Logs a public analytics event; ignores failures silently.
 export function logEvent(event_type: string, meta: Record<string, unknown> = {}) {
-  supabase.from("analytics_events").insert({ event_type, meta }).then(() => {}, () => {});
+  supabase.from("analytics_events").insert({ event_type, meta: meta as never }).then(() => {}, () => {});
 }
