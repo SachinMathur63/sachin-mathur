@@ -1,0 +1,13 @@
+{
+  "name": "Sachin Mathur — Frontend Engineer Portfolio",
+  "short_name": "Sachin Mathur",
+  "description": "Premium portfolio of Sachin Mathur — Frontend / Software Engineer.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ed",
+  "theme_color": "#1a2340",
+  "icons": [
+    { "src": "/favicon.ico", "sizes": "64x64 32x32 24x24 16x16", "type": "image/x-icon" }
+  ]
+}
