@@ -46,7 +46,7 @@ export function FabMenu() {
       icon: <Download className="h-4 w-4" />,
       onClick: () => {
         const a = document.createElement("a");
-        a.href = "/Sachin-Mathur-Resume.pdf";
+        a.href = "/api/public/download/resume";
         a.download = "Sachin-Mathur-Resume.pdf";
         document.body.appendChild(a);
         a.click();

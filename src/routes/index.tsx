@@ -65,7 +65,7 @@ const NAV = [
 
 const SOCIAL = {
   github: "https://github.com/SachinMathur63",
-  linkedin: "https://www.linkedin.com/in/the-sachin-mathur",
+  linkedin: "https://www.linkedin.com/in/sachin-mathur-ab6626271",
   email: "mathursachin241@gmail.com",
   whatsapp: "https://wa.me/919528282705",
   phone: "+91 95282 82705",
@@ -425,7 +425,7 @@ function Hero() {
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
             <a
-              href="/Sachin-Mathur-Resume.pdf"
+              href="/api/public/download/resume"
               download="Sachin-Mathur-Resume.pdf"
               className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3.5 text-sm font-semibold text-foreground hover:border-primary/40 hover:bg-card transition-all"
             >
@@ -978,7 +978,7 @@ function Contact() {
               href={SOCIAL.linkedin}
               icon={<FaLinkedin className="h-6 w-6 text-[#0A66C2]" />}
               title="LinkedIn"
-              value="in/the-sachin-mathur"
+              value="in/sachin-mathur-ab6626271"
             />
             <ContactLink
               href={SOCIAL.whatsapp}
@@ -1154,7 +1154,7 @@ function Footer() {
                 </a>
               </li>
               <li>
-                <a href="/Sachin-Mathur-Resume.pdf" download className="hover:text-accent transition-colors block">
+                <a href="/api/public/download/resume" download className="hover:text-accent transition-colors block">
                   Download résumé (PDF)
                 </a>
               </li>
