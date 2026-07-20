@@ -5,7 +5,12 @@ type Review = {
   role: string;
   text: string;
   avatar: string;
+  /** Optional company logo (SVG or image URL). Falls back to a monogram badge. */
+  logo?: string;
+  /** Optional company display name for the logo badge fallback. */
+  company?: string;
 };
+
 
 const REVIEWS: Review[] = [
   {
@@ -71,12 +76,22 @@ const REVIEWS: Review[] = [
 ];
 
 function Card({ r }: { r: Review }) {
+  const monogram = (r.company ?? r.role.split("·").pop() ?? "•").trim().slice(0, 2).toUpperCase();
   return (
     <article className="w-[340px] shrink-0 rounded-2xl border border-border bg-card p-6 shadow-[0_20px_50px_-30px_oklch(0.24_0.06_260/0.35)] hover:border-primary/30 transition-colors">
-      <div className="flex gap-0.5 text-accent">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Star key={i} className="h-3.5 w-3.5 fill-current" />
-        ))}
+      <div className="flex items-start justify-between">
+        <div className="flex gap-0.5 text-accent">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Star key={i} className="h-3.5 w-3.5 fill-current" />
+          ))}
+        </div>
+        {r.logo ? (
+          <img src={r.logo} alt={r.company ?? "logo"} className="h-6 w-auto max-w-[80px] object-contain opacity-80" loading="lazy" />
+        ) : (
+          <span className="flex h-7 min-w-7 items-center justify-center rounded-md bg-primary/10 px-2 text-[10px] font-bold tracking-wider text-primary">
+            {monogram}
+          </span>
+        )}
       </div>
       <p className="mt-3 text-sm leading-relaxed text-foreground/85 line-clamp-5">
         &ldquo;{r.text}&rdquo;
