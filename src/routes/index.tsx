@@ -13,15 +13,10 @@ import {
   GraduationCap,
   Mail,
   Menu,
-  Plus,
   Send,
   Sparkles,
-  Star,
   X,
-  Calculator,
-  UserCheck,
   ClipboardList,
-  User as UserIcon,
 } from "lucide-react";
 import { FaGithub, FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import {
