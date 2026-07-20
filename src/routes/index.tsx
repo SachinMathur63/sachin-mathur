@@ -43,11 +43,14 @@ import { CursorGlow } from "@/components/CursorGlow";
 import { FabMenu } from "@/components/FabMenu";
 import { TypingText } from "@/components/TypingText";
 import { ReviewsCarousel } from "@/components/ReviewsCarousel";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { ProjectIllustration } from "@/components/ProjectIllustration";
 import { useProfileImage, logEvent } from "@/hooks/use-profile-image";
 import sachinAsset from "@/assets/sachin-profile.png.asset.json";
 import localFinderAsset from "@/assets/local-finder.jpg.asset.json";
 import grandeurAsset from "@/assets/grandeur-hotel.jpg.asset.json";
 import aegisAsset from "@/assets/aegisguard.jpg.asset.json";
+import medicoreAsset from "@/assets/medicore.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   component: PortfolioPage,
@@ -134,13 +137,24 @@ type Project = {
   tag: string;
   description: string;
   image?: string;
-  placeholderIcon?: React.ReactNode;
+  illustration?: "auth" | "calculator" | "attendance" | "portfolio" | "generic";
   live?: string;
   stack: string[];
   featured?: boolean;
 };
 
 const INITIAL_PROJECTS: Project[] = [
+  {
+    id: "health-hub-pro",
+    title: "Health Hub Pro",
+    tag: "Hospital Management",
+    description:
+      "Smart hospital management platform (MediCore) built on React + Supabase/PostgreSQL — patients, doctors, appointments, billing, pharmacy, and analytics from one intelligent dashboard.",
+    image: medicoreAsset.url,
+    live: "https://medicore-two-navy.vercel.app/",
+    stack: ["React.js", "Supabase", "PostgreSQL", "Tailwind CSS"],
+    featured: true,
+  },
   {
     id: "aegis",
     title: "AegisGuard AI",
@@ -180,7 +194,7 @@ const INITIAL_PROJECTS: Project[] = [
     tag: "Auth UI",
     description:
       "Clean login & signup flow with full client-side validation, password strength states, and accessible error messaging.",
-    placeholderIcon: <UserCheck className="h-10 w-10" />,
+    illustration: "auth",
     stack: ["HTML", "CSS", "JavaScript"],
   },
   {
@@ -189,7 +203,7 @@ const INITIAL_PROJECTS: Project[] = [
     tag: "Utility",
     description:
       "Responsive calculator with keyboard support, chained operations, and a compact corporate UI.",
-    placeholderIcon: <Calculator className="h-10 w-10" />,
+    illustration: "calculator",
     stack: ["HTML", "CSS", "JavaScript"],
   },
   {
@@ -198,7 +212,7 @@ const INITIAL_PROJECTS: Project[] = [
     tag: "Automation",
     description:
       "Attendance tracking tool in Python with roster management, timestamped check-ins and exportable reports.",
-    placeholderIcon: <ClipboardList className="h-10 w-10" />,
+    illustration: "attendance",
     stack: ["Python"],
   },
   {
@@ -207,7 +221,7 @@ const INITIAL_PROJECTS: Project[] = [
     tag: "Portfolio",
     description:
       "First personal portfolio page — semantic HTML, responsive layout, and modular CSS.",
-    placeholderIcon: <UserIcon className="h-10 w-10" />,
+    illustration: "portfolio",
     stack: ["HTML", "CSS"],
   },
 ];
@@ -320,6 +334,7 @@ function Navbar({
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <button
             onClick={() => scrollTo("contact")}
             className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity shadow-[0_10px_25px_-10px_oklch(0.24_0.06_260/0.6)]"
@@ -727,9 +742,8 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-secondary via-background to-secondary text-primary/60">
-            {project.placeholderIcon}
-            <span className="text-[10.5px] uppercase tracking-[0.2em] font-semibold">Coming Soon</span>
+          <div className="w-full h-full">
+            <ProjectIllustration kind={project.illustration ?? "generic"} title={project.title} />
           </div>
         )}
         <div className="absolute top-3 left-3">
