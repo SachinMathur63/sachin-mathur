@@ -13,7 +13,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedSmConsole9271RouteImport } from './routes/_authenticated/sm-console-9271'
 import { Route as ApiPublicDownloadKindRouteImport } from './routes/api/public/download.$kind'
 
 const AuthRoute = AuthRouteImport.update({
@@ -35,11 +35,12 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedSmConsole9271Route =
+  AuthenticatedSmConsole9271RouteImport.update({
+    id: '/sm-console-9271',
+    path: '/sm-console-9271',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicDownloadKindRoute = ApiPublicDownloadKindRouteImport.update({
   id: '/api/public/download/$kind',
   path: '/api/public/download/$kind',
@@ -49,14 +50,14 @@ const ApiPublicDownloadKindRoute = ApiPublicDownloadKindRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/sm-console-9271': typeof AuthenticatedSmConsole9271Route
   '/api/chat': typeof ApiChatRoute
   '/api/public/download/$kind': typeof ApiPublicDownloadKindRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/admin': typeof AuthenticatedAdminRoute
+  '/sm-console-9271': typeof AuthenticatedSmConsole9271Route
   '/api/chat': typeof ApiChatRoute
   '/api/public/download/$kind': typeof ApiPublicDownloadKindRoute
 }
@@ -65,7 +66,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/sm-console-9271': typeof AuthenticatedSmConsole9271Route
   '/api/chat': typeof ApiChatRoute
   '/api/public/download/$kind': typeof ApiPublicDownloadKindRoute
 }
@@ -74,17 +75,22 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
-    | '/admin'
+    | '/sm-console-9271'
     | '/api/chat'
     | '/api/public/download/$kind'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/admin' | '/api/chat' | '/api/public/download/$kind'
+  to:
+    | '/'
+    | '/auth'
+    | '/sm-console-9271'
+    | '/api/chat'
+    | '/api/public/download/$kind'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
-    | '/_authenticated/admin'
+    | '/_authenticated/sm-console-9271'
     | '/api/chat'
     | '/api/public/download/$kind'
   fileRoutesById: FileRoutesById
@@ -127,11 +133,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+    '/_authenticated/sm-console-9271': {
+      id: '/_authenticated/sm-console-9271'
+      path: '/sm-console-9271'
+      fullPath: '/sm-console-9271'
+      preLoaderRoute: typeof AuthenticatedSmConsole9271RouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/download/$kind': {
@@ -145,11 +151,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedSmConsole9271Route: typeof AuthenticatedSmConsole9271Route
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedSmConsole9271Route: AuthenticatedSmConsole9271Route,
 }
 
 const AuthenticatedRouteRouteWithChildren =
