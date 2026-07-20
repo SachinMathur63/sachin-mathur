@@ -31,7 +31,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 
-export const Route = createFileRoute("/_authenticated/admin")({
+export const Route = createFileRoute("/_authenticated/sm-console-9271")({
   head: () => ({
     meta: [
       { title: "Admin Dashboard — Sachin Mathur" },

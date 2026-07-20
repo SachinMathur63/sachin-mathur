@@ -33,17 +33,17 @@ function AuthPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         toast.success("Signed in");
-        navigate({ to: "/admin" });
+        navigate({ to: "/sm-console-9271" });
       } else {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin + "/admin" },
+          options: { emailRedirectTo: window.location.origin + "/sm-console-9271" },
         });
         if (error) throw error;
         toast.success("Account created — signing you in");
         const { error: err2 } = await supabase.auth.signInWithPassword({ email, password });
-        if (!err2) navigate({ to: "/admin" });
+        if (!err2) navigate({ to: "/sm-console-9271" });
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Auth failed");
@@ -55,11 +55,11 @@ function AuthPage() {
   const google = async () => {
     setBusy(true);
     const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + "/admin",
+      redirect_uri: window.location.origin + "/sm-console-9271",
     });
     setBusy(false);
     if (result.error) toast.error(result.error.message);
-    else if (!result.redirected) navigate({ to: "/admin" });
+    else if (!result.redirected) navigate({ to: "/sm-console-9271" });
   };
 
   return (
