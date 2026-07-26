@@ -41,6 +41,7 @@ import { ReviewsCarousel } from "@/components/ReviewsCarousel";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ProjectIllustration } from "@/components/ProjectIllustration";
 import { useProfileImage, logEvent } from "@/hooks/use-profile-image";
+import { useLiveTable } from "@/hooks/use-live-data";
 import sachinAsset from "@/assets/sachin-profile.png.asset.json";
 import localFinderAsset from "@/assets/local-finder.jpg.asset.json";
 import grandeurAsset from "@/assets/grandeur-hotel.jpg.asset.json";
@@ -949,73 +950,88 @@ function Certifications() {
 /* ---------------- Contact ---------------- */
 function Contact() {
   const [f, setF] = useState({ name: "", email: "", subject: "", message: "" });
-  const errors = useMemo(() => {
-    const e: Record<string, string> = {};
-    if (f.name && f.name.trim().length < 2) e.name = "Name is too short.";
-    if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "Enter a valid email.";
-    if (f.message && f.message.trim().length < 10) e.message = "Message is too short.";
-    return e;
-  }, [f]);
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const validity = useMemo(() => ({
+    name: f.name.trim().length >= 2,
+    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email),
+    subject: f.subject.trim().length >= 2,
+    message: f.message.trim().length >= 10,
+  }), [f]);
+  const allValid = validity.name && validity.email && validity.subject && validity.message;
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!f.name.trim() || !f.email.trim() || !f.subject.trim() || !f.message.trim()) {
-      toast.error("Please fill in every field.");
+    if (!allValid) {
+      toast.error("Fill every field correctly before sending.");
       return;
     }
-    if (Object.keys(errors).length > 0) {
-      toast.error("Fix the highlighted fields.");
-      return;
-    }
+    setSubmitting(true);
+    // Simulate submission delay for polished UX; then hand off to mail client.
+    await new Promise((r) => setTimeout(r, 900));
     const subject = encodeURIComponent(f.subject.slice(0, 120));
     const body = encodeURIComponent(`${f.message}\n\n— ${f.name} (${f.email})`);
     window.location.href = `mailto:${SOCIAL.email}?subject=${subject}&body=${body}`;
-    toast.success("Opening your email client…");
+    logEvent("contact_submit", { subject: f.subject });
+    setSubmitting(false);
+    setSuccess(true);
+    setF({ name: "", email: "", subject: "", message: "" });
   };
 
+  // Close success modal with Esc.
+  useEffect(() => {
+    if (!success) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSuccess(false);
+    window.addEventListener("keydown", onKey);
+    const t = setTimeout(() => setSuccess(false), 4500);
+    return () => { window.removeEventListener("keydown", onKey); clearTimeout(t); };
+  }, [success]);
+
   return (
-    <section id="contact" className="py-24 md:py-32">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+    <section id="contact" className="relative py-24 md:py-32 overflow-hidden">
+      {/* Ambient gradient blobs behind card */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute top-1/4 left-1/4 h-72 w-72 rounded-full bg-accent/25 blur-3xl" />
+        <div className="absolute bottom-1/4 right-1/4 h-96 w-96 rounded-full bg-primary/20 blur-3xl" />
+      </div>
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <SectionHeader eyebrow="Contact" title="Let's build something worth shipping." />
 
-        <div className="mt-14 grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-14">
+        <div className="mt-14 grid lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-14">
+          {/* Glass form card */}
           <form
             onSubmit={submit}
-            className="rounded-3xl border border-border bg-card p-6 md:p-8 shadow-[0_30px_60px_-30px_oklch(0.24_0.06_260/0.3)]"
+            noValidate
+            className="relative rounded-3xl border border-border/70 bg-card/70 backdrop-blur-xl p-5 sm:p-8 shadow-[0_40px_80px_-30px_oklch(0.24_0.06_260/0.35)] overflow-hidden"
           >
-            <div className="grid sm:grid-cols-2 gap-4">
-              <ContactField
-                label="Your Name"
-                value={f.name}
-                onChange={(v) => setF({ ...f, name: v })}
-                error={errors.name}
-              />
-              <ContactField
-                label="Email Address"
-                value={f.email}
-                onChange={(v) => setF({ ...f, email: v })}
-                error={errors.email}
-                type="email"
-              />
+            <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-accent/15 blur-3xl" />
+            <div className="relative grid sm:grid-cols-2 gap-4">
+              <FloatingField label="Your Name" value={f.name} onChange={(v) => setF({ ...f, name: v })} valid={f.name ? validity.name : undefined} />
+              <FloatingField label="Email Address" type="email" value={f.email} onChange={(v) => setF({ ...f, email: v })} valid={f.email ? validity.email : undefined} />
             </div>
-            <div className="mt-4">
-              <ContactField label="Subject" value={f.subject} onChange={(v) => setF({ ...f, subject: v })} />
+            <div className="relative mt-4">
+              <FloatingField label="Subject" value={f.subject} onChange={(v) => setF({ ...f, subject: v })} valid={f.subject ? validity.subject : undefined} />
             </div>
-            <div className="mt-4">
-              <ContactField
-                label="Message"
-                value={f.message}
-                onChange={(v) => setF({ ...f, message: v })}
-                error={errors.message}
-                textarea
-              />
+            <div className="relative mt-4">
+              <FloatingField label="Message" value={f.message} onChange={(v) => setF({ ...f, message: v })} valid={f.message ? validity.message : undefined} textarea />
             </div>
+
             <button
               type="submit"
-              className="mt-6 inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_20px_40px_-15px_oklch(0.24_0.06_260/0.6)] hover:-translate-y-0.5 transition-all"
+              disabled={submitting}
+              className="group relative mt-6 inline-flex w-full sm:w-auto items-center justify-center gap-2 overflow-hidden rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_20px_40px_-15px_oklch(0.24_0.06_260/0.6)] hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-wait transition-all"
             >
-              Send message
-              <Send className="h-4 w-4" />
+              <span aria-hidden className="absolute inset-y-0 -left-1/2 w-1/2 skew-x-12 bg-white/25 opacity-0 group-hover:opacity-100 group-hover:[animation:shimmer-x_1.2s_ease-in-out]" />
+              {submitting ? (
+                <>
+                  <span className="h-3.5 w-3.5 rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground animate-spin" />
+                  Sending…
+                </>
+              ) : (
+                <>Send message <Send className="h-4 w-4" /></>
+              )}
             </button>
           </form>
 
@@ -1037,6 +1053,7 @@ function Contact() {
               icon={<FaWhatsapp className="h-6 w-6 text-[#25D366]" />}
               title="WhatsApp"
               value={SOCIAL.phone}
+              copyValue={SOCIAL.phone}
             />
             <ContactLink
               href={`mailto:${SOCIAL.email}`}
@@ -1044,84 +1061,147 @@ function Contact() {
               title="Email"
               value={SOCIAL.email}
               internal
+              copyValue={SOCIAL.email}
             />
           </div>
         </div>
       </div>
+
+      {/* Success modal */}
+      {success && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Message ready to send"
+          className="fixed inset-0 z-[60] grid place-items-center bg-primary/40 backdrop-blur-md p-4"
+          onClick={() => setSuccess(false)}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 22 }}
+            className="relative w-full max-w-md rounded-3xl border border-white/40 bg-card/80 backdrop-blur-2xl p-8 text-center shadow-[0_40px_80px_-20px_oklch(0.24_0.06_260/0.55)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/15 ring-4 ring-emerald-500/20 animate-confetti-pop">
+              <Check className="h-10 w-10 text-emerald-600" strokeWidth={3} />
+            </div>
+            <h3 className="mt-5 font-serif text-2xl text-primary">Message ready!</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Your email client is opening. If it doesn't, drop me a line at{" "}
+              <span className="font-semibold text-foreground">{SOCIAL.email}</span>.
+            </p>
+            <button
+              onClick={() => setSuccess(false)}
+              className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+            >
+              Close
+            </button>
+          </motion.div>
+        </div>
+      )}
     </section>
   );
 }
 
-function ContactField({
-  label,
-  value,
-  onChange,
-  error,
-  textarea,
-  type = "text",
+function FloatingField({
+  label, value, onChange, valid, textarea, type = "text",
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
-  error?: string;
+  valid?: boolean;
   textarea?: boolean;
   type?: string;
 }) {
+  const [focused, setFocused] = useState(false);
+  const floated = focused || value.length > 0;
+  const invalid = valid === false;
+  const ok = valid === true;
+  const borderCls = invalid
+    ? "border-destructive/60 focus:border-destructive shadow-[0_0_0_3px_oklch(0.577_0.245_27.325/0.15)]"
+    : ok
+    ? "border-emerald-500/60 focus:border-emerald-500 shadow-[0_0_0_3px_oklch(0.75_0.15_150/0.15)]"
+    : "border-border focus:border-primary/50 focus:shadow-[0_0_0_3px_oklch(0.60_0.10_260/0.15)]";
+
+  const commonProps = {
+    value,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),
+    onFocus: () => setFocused(true),
+    onBlur: () => setFocused(false),
+    maxLength: textarea ? 1000 : type === "email" ? 255 : 120,
+    className: `peer w-full rounded-xl border bg-background/70 backdrop-blur px-4 pt-5 pb-2 text-sm outline-none transition-all ${borderCls}`,
+  };
+
   return (
-    <label className="block">
-      <span className="text-[11px] uppercase tracking-widest font-semibold text-muted-foreground">
+    <label className="relative block">
+      {textarea ? (
+        <textarea rows={5} {...(commonProps as React.TextareaHTMLAttributes<HTMLTextAreaElement>)} />
+      ) : (
+        <input type={type} {...(commonProps as React.InputHTMLAttributes<HTMLInputElement>)} />
+      )}
+      <span
+        className={`pointer-events-none absolute left-4 transition-all duration-200 ${
+          floated
+            ? "top-1.5 text-[10px] uppercase tracking-widest font-semibold text-primary/70"
+            : "top-3.5 text-sm text-muted-foreground"
+        }`}
+      >
         {label}
       </span>
-      {textarea ? (
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          rows={5}
-          maxLength={1000}
-          className={`mt-1.5 w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/15 ${
-            error ? "border-destructive/60" : "border-border focus:border-primary/40"
-          }`}
-        />
-      ) : (
-        <input
-          type={type}
-          value={value}
-          maxLength={type === "email" ? 255 : 120}
-          onChange={(e) => onChange(e.target.value)}
-          className={`mt-1.5 w-full rounded-xl border bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/15 ${
-            error ? "border-destructive/60" : "border-border focus:border-primary/40"
-          }`}
-        />
+      {value.length > 0 && (
+        <span className="absolute right-3 top-3.5">
+          {ok && <Check className="h-4 w-4 text-emerald-500" />}
+          {invalid && <X className="h-4 w-4 text-destructive" />}
+        </span>
       )}
-      {error && <span className="mt-1 block text-xs text-destructive">{error}</span>}
     </label>
   );
 }
 
 function ContactLink({
-  href,
-  icon,
-  title,
-  value,
-  internal,
+  href, icon, title, value, internal, copyValue,
 }: {
   href: string;
   icon: React.ReactNode;
   title: string;
   value: string;
   internal?: boolean;
+  copyValue?: string;
 }) {
+  const copy = async (e: React.MouseEvent) => {
+    if (!copyValue) return;
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(copyValue);
+      toast.success(`${title} copied`);
+    } catch {
+      toast.error("Copy failed");
+    }
+  };
   return (
     <a
       href={href}
       {...(!internal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 hover:border-primary/30 hover:-translate-y-0.5 transition-all shadow-[0_10px_30px_-20px_oklch(0.24_0.06_260/0.25)]"
+      className="group relative flex items-center gap-4 rounded-2xl border border-border/70 bg-card/70 backdrop-blur-xl p-4 sm:p-5 hover:border-primary/30 hover:-translate-y-0.5 transition-all shadow-[0_10px_30px_-20px_oklch(0.24_0.06_260/0.25)]"
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary">{icon}</div>
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary">{icon}</div>
       <div className="flex-1 min-w-0">
         <div className="text-[10.5px] uppercase tracking-widest text-muted-foreground">{title}</div>
         <div className="text-sm font-semibold text-foreground truncate">{value}</div>
       </div>
+      {copyValue && (
+        <button
+          onClick={copy}
+          type="button"
+          aria-label={`Copy ${title}`}
+          className="hidden sm:inline-flex items-center gap-1 rounded-full border border-border bg-background/70 backdrop-blur px-2.5 py-1 text-[10.5px] font-semibold text-muted-foreground hover:text-primary hover:border-primary/40"
+        >
+          Copy
+        </button>
+      )}
       <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
     </a>
   );
