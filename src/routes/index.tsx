@@ -698,14 +698,45 @@ function Skills() {
 }
 
 /* ---------------- Projects ---------------- */
+type DbProject = {
+  id: string;
+  title: string;
+  tagline: string | null;
+  tech: string[] | null;
+  live_url: string | null;
+  image_url: string | null;
+  featured: boolean | null;
+  sort_order: number | null;
+};
+
 function Projects() {
+  const { rows, live } = useLiveTable<DbProject>("projects", "sort_order");
+  const list: Project[] = live && rows.length > 0
+    ? rows.map((r) => ({
+        id: r.id,
+        title: r.title,
+        tag: r.tagline || "Project",
+        description: r.tagline || "",
+        image: r.image_url || undefined,
+        live: r.live_url || undefined,
+        stack: r.tech ?? [],
+        featured: !!r.featured,
+        illustration: r.image_url ? undefined : "generic",
+      }))
+    : INITIAL_PROJECTS;
+
   return (
     <section id="projects" className="py-24 md:py-32">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <SectionHeader eyebrow="Featured Projects" title="Shipped, live, and click-through." />
-
-        <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-          {INITIAL_PROJECTS.map((p, i) => (
+        {live && (
+          <div className="mt-3 inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-widest text-emerald-600">
+            <span className="relative flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75"/><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500"/></span>
+            Live-synced
+          </div>
+        )}
+        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+          {list.map((p, i) => (
             <ProjectCard key={p.id} project={p} index={i} />
           ))}
         </div>
@@ -871,13 +902,22 @@ function Reviews() {
 }
 
 /* ---------------- Certifications ---------------- */
+type DbCert = { id: string; name: string; issuer: string; issued_date: string };
 function Certifications() {
+  const { rows, live } = useLiveTable<DbCert>("certifications", "sort_order");
+  const list = live && rows.length > 0
+    ? rows.map((c) => ({
+        title: c.name,
+        issuer: c.issuer,
+        date: new Date(c.issued_date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
+      }))
+    : CERTIFICATIONS;
   return (
     <section id="certifications" className="py-24 md:py-32 bg-secondary/40 border-y border-border">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <SectionHeader eyebrow="Certifications & Credentials" title="Official 2025 achievements." />
         <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {CERTIFICATIONS.map((c, i) => (
+          {list.map((c, i) => (
             <motion.div
               key={c.title}
               initial={{ opacity: 0, y: 20 }}
