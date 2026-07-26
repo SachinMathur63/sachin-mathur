@@ -399,8 +399,12 @@ function SortableProject({
               <input className={inputCls} value={project.live_url ?? ""} onChange={(e) => onPatch(project.id, "live_url", e.target.value)} placeholder="https://…" />
             </div>
             <div>
-              <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Image URL</label>
-              <input className={inputCls} value={project.image_url ?? ""} onChange={(e) => onPatch(project.id, "image_url", e.target.value)} placeholder="https://…" />
+              <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Image (upload or URL)</label>
+              <ProjectImageInput
+                value={project.image_url ?? ""}
+                projectId={project.id}
+                onChange={(v) => onPatch(project.id, "image_url", v)}
+              />
             </div>
             <div className="md:col-span-2">
               <label className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Features (one per line)</label>
@@ -427,6 +431,65 @@ function SortableProject({
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* --------- Project image upload (cloud storage → long-lived signed URL) --------- */
+function ProjectImageInput({
+  value, projectId, onChange,
+}: { value: string; projectId: string; onChange: (v: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const upload = async (file: File) => {
+    setBusy(true);
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
+      const path = `projects/${projectId}/${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("portfolio-assets")
+        .upload(path, file, { upsert: true, cacheControl: "31536000", contentType: file.type });
+      if (error) throw error;
+      // 10-year signed URL — acts as a persistent CDN link for the private bucket.
+      const { data, error: e2 } = await supabase.storage
+        .from("portfolio-assets")
+        .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+      if (e2 || !data?.signedUrl) throw e2 ?? new Error("Signing failed");
+      onChange(data.signedUrl);
+      toast.success("Image uploaded — remember to Save.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          className={inputCls + " flex-1 min-w-[180px]"}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="https://… or upload"
+        />
+        <label className={btnGhost + " cursor-pointer whitespace-nowrap"}>
+          <Upload className="h-3.5 w-3.5" /> {busy ? "Uploading…" : "Upload"}
+          <input
+            hidden
+            type="file"
+            accept="image/*"
+            disabled={busy}
+            onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
+          />
+        </label>
+      </div>
+      {value && (
+        <img
+          src={value}
+          alt="Project preview"
+          className="h-20 w-32 object-cover rounded-md border border-border"
+          onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")}
+        />
+      )}
     </div>
   );
 }
